@@ -41,3 +41,28 @@ CBCL_crf = causal_forest(X=CBCL_data[,covariate_names],
 varimp=variable_importance(CBCL_crf)
 rownames(varimp)=names(CBCL_data[,covariate_names])
 print(varimp)
+
+plot(get_tree(CBCL_crf,3)) ##this reproduces Figure 2
+CATEs=predict(CBCL_crf,estimate.variance = T)
+CBCL_data$tau_hat=CATEs$predictions
+head(round(CBCL_data$tau_hat,2))
+CBCL_data$var_tau=CATEs$variance.estimates
+head(round(CBCL_data$var_tau,2))
+   
+# Print the average treatment effect
+ATE=average_treatment_effect(CBCL_crf,target.sample = "all")
+print(round(ATE,2))
+cat(round(ATE[1]-1.96*ATE[2],2),round(ATE[1]+1.96*ATE[2],2))
+
+library(ggplot2) ##use this library for plotting
+ggplot(data=CBCL_data,aes(x=tau_hat)) +
+  geom_histogram(fill="cyan") +
+  geom_vline(xintercept = ATE[1],color="red") +
+  labs(title=expression(bold("Behaviour: CBCL")),
+       x=expression(paste(hat(tau)(X))), y="Count") +
+  theme_minimal() +
+  ## can adjust x and y coordinates for ATE values if they overlap the bars
+  geom_text(label=paste0("ATE = ",round(ATE[1],2), "\n(SE = ", round(ATE[2],2), ")"), 
+            x = -5, y = 45,size=6) + theme(plot.title = element_text(hjust = 0.5,size=18),
+                                           axis.text = element_text(size = 14,face="bold"),
+                                           axis.title = element_text(size=16))
