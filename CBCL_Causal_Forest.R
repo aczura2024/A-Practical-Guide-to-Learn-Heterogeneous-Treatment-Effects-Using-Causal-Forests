@@ -61,7 +61,7 @@ print(varimp)
 # Ethnicity_asian         0.0005503726
 # Ethnicity_other         0.0001756098
 
-plot(get_tree(CBCL_crf,3)) ##this reproduces Figure 2
+plot(get_tree(CBCL_crf,3)) ## this reproduces Causal_Tree_Example.png
 CATEs=predict(CBCL_crf,estimate.variance = T)
 CBCL_data$tau_hat=CATEs$predictions
 head(round(CBCL_data$tau_hat,2))
@@ -77,7 +77,6 @@ head(round(CBCL_data$var_tau,2))
 ATE=average_treatment_effect(CBCL_crf,target.sample = "all")
 print(round(ATE,2))
 
-# > print(round(ATE,2))
 # estimate  std.err 
 #  -2.25     0.73 
 
