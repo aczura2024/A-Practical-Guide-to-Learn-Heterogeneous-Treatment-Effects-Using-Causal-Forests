@@ -42,17 +42,49 @@ varimp=variable_importance(CBCL_crf)
 rownames(varimp)=names(CBCL_data[,covariate_names])
 print(varimp)
 
+
+#                                 [,1]
+# Age                     0.2032085290
+# Income                  0.2904590185
+# SingleParent            0.0257003869
+# EnglishFirst            0.0068892753
+# UnstableHousing         0.0451876938
+# Distress                0.2369490453
+# ChildMaltreatment       0.0351774265
+# IPV                     0.0332595850
+# Education_elementary    0.0304947909
+# Education_highschool    0.0235540887
+# Education_postsecondary 0.0127986432
+# Ethnicity_white         0.0276070791
+# Ethnicity_indigenous    0.0174029846
+# Ethnicity_mixed         0.0105854710
+# Ethnicity_asian         0.0005503726
+# Ethnicity_other         0.0001756098
+
 plot(get_tree(CBCL_crf,3)) ##this reproduces Figure 2
 CATEs=predict(CBCL_crf,estimate.variance = T)
 CBCL_data$tau_hat=CATEs$predictions
 head(round(CBCL_data$tau_hat,2))
+
+# [1] -1.24 -3.68 -2.64 -2.56 -3.73 -2.90
+
 CBCL_data$var_tau=CATEs$variance.estimates
 head(round(CBCL_data$var_tau,2))
+
+# [1] 4.88 3.64 2.91 2.04 2.44 1.52
    
 # Print the average treatment effect
 ATE=average_treatment_effect(CBCL_crf,target.sample = "all")
 print(round(ATE,2))
+
+# > print(round(ATE,2))
+# estimate  std.err 
+#  -2.25     0.73 
+
+# Print a 95% confidence interval for the ATE
 cat(round(ATE[1]-1.96*ATE[2],2),round(ATE[1]+1.96*ATE[2],2))
+# -3.69 -0.82
+
 
 library(ggplot2) ##use this library for plotting
 ggplot(data=CBCL_data,aes(x=tau_hat)) +
@@ -66,3 +98,6 @@ ggplot(data=CBCL_data,aes(x=tau_hat)) +
             x = -5, y = 45,size=6) + theme(plot.title = element_text(hjust = 0.5,size=18),
                                            axis.text = element_text(size = 14,face="bold"),
                                            axis.title = element_text(size=16))
+
+# The output will be CATE Histogram.png
+
