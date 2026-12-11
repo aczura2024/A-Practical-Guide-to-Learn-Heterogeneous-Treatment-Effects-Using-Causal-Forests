@@ -8,46 +8,46 @@ This project supplements the paper A Practical Guide to Learn Heterogeneous Trea
 The attached file "Causal Forest Workflow.html" illustrates the steps in a single document, readers may view this if they wish. Alternatively, the code workflow is displayed below. 
 
 ```{r}
-## be sure to set the working directory before importing data
-#CBCL_data=readRDS("~/BCHCP/Datasets/CBCL_data.RDS")
+# be sure to set the working directory before importing data
+# CBCL_data=readRDS("~/BCHCP/Datasets/CBCL_data.RDS")
 
 CBCL_data = readRDS("CBCL_synthetic_data.RDS") 
 
  
  
-## to use the CDI data, simply replace CBCL_data with CDI_data
-## we use the ifelse() command to create dummy variables 
-## for each level of categorical predictors        
+# to use the CDI data, simply replace CBCL_data with CDI_data
+# we use the ifelse() command to create dummy variables 
+# for each level of categorical predictors        
 
-## For education
- CBCL_data$Education_elementary=ifelse(CBCL_data$Education=="Elementary",1,0)
- CBCL_data$Education_highschool=ifelse(CBCL_data$Education=="High School",1,0)
- CBCL_data$Education_postsecondary=ifelse(CBCL_data$Education=="Post-Secondary",1,0)
+# For education
+CBCL_data$Education_elementary=ifelse(CBCL_data$Education=="Elementary",1,0)
+CBCL_data$Education_highschool=ifelse(CBCL_data$Education=="High School",1,0)
+CBCL_data$Education_postsecondary=ifelse(CBCL_data$Education=="Post-Secondary",1,0)
 
 ## For ethnic background
- CBCL_data$Ethnicity_white=ifelse(CBCL_data$Ethnicity=="White",1,0)
- CBCL_data$Ethnicity_indigenous = ifelse(CBCL_data$Ethnicity=="Indigenous",1,0)
- CBCL_data$Ethnicity_mixed = ifelse(CBCL_data$Ethnicity=="Mixed",1,0)
- CBCL_data$Ethnicity_asian = ifelse(CBCL_data$Ethnicity=="Asian",1,0)
- CBCL_data$Ethnicity_other = ifelse(CBCL_data$Ethnicity=="Other",1,0)
+CBCL_data$Ethnicity_white=ifelse(CBCL_data$Ethnicity=="White",1,0)
+CBCL_data$Ethnicity_indigenous = ifelse(CBCL_data$Ethnicity=="Indigenous",1,0)
+CBCL_data$Ethnicity_mixed = ifelse(CBCL_data$Ethnicity=="Mixed",1,0)
+CBCL_data$Ethnicity_asian = ifelse(CBCL_data$Ethnicity=="Asian",1,0)
+CBCL_data$Ethnicity_other = ifelse(CBCL_data$Ethnicity=="Other",1,0)
  
-## install grf if needed
+# install grf if needed
 # install.packages("grf") 
  
-## load package to fit the causal forest
+# load package to fit the causal forest
 suppressMessages(suppressWarnings(library(grf)))
   
 set.seed(123) ## set seed for reproducibility
-## list of covariates to use in the causal forests
+# list of covariates to use in the causal forests
 covariate_names=c("Age","Income","SingleParent","EnglishFirst","UnstableHousing",
               "Distress","ChildMaltreatment","IPV", "Education_elementary","Education_highschool",
               "Education_postsecondary","Ethnicity_white","Ethnicity_indigenous","Ethnicity_mixed",
               "Ethnicity_asian","Ethnicity_other")
-## X is the dataframe with covariates, Y is the vector of response values
-## W is the vector of binary (0/1) treatment indicators
-## W.hat is the propensity score of treatment received. 
-## To tune all hyperparameters via cross-validation, replace "none" with "all"
-## To see default h@yperparameter values, use the ?causal_forest command
+# X is the dataframe with covariates, Y is the vector of response values
+# W is the vector of binary (0/1) treatment indicators
+# W.hat is the propensity score of treatment received. 
+# To tune all hyperparameters via cross-validation, replace "none" with "all"
+# To see default h@yperparameter values, use the ?causal_forest command
 CBCL_crf = causal_forest(X=CBCL_data[,covariate_names],
             Y=CBCL_data$external_tscore, W=CBCL_data$TreatGroup,num.trees = 4000, W.hat = 0.5,
             tune.parameters="none")
@@ -59,23 +59,23 @@ print(varimp)
 ```
 
 ```text
-##                                 [,1]
-## Age                     0.2032085290
-## Income                  0.2904590185
-## SingleParent            0.0257003869
-## EnglishFirst            0.0068892753
-## UnstableHousing         0.0451876938
-## Distress                0.2369490453
-## ChildMaltreatment       0.0351774265
-## IPV                     0.0332595850
-## Education_elementary    0.0304947909
-## Education_highschool    0.0235540887
-## Education_postsecondary 0.0127986432
-## Ethnicity_white         0.0276070791
-## Ethnicity_indigenous    0.0174029846
-## Ethnicity_mixed         0.0105854710
-## Ethnicity_asian         0.0005503726
-## Ethnicity_other         0.0001756098
+#                                 [,1]
+# Age                     0.2032085290
+# Income                  0.2904590185
+# SingleParent            0.0257003869
+# EnglishFirst            0.0068892753
+# UnstableHousing         0.0451876938
+# Distress                0.2369490453
+# ChildMaltreatment       0.0351774265
+# IPV                     0.0332595850
+# Education_elementary    0.0304947909
+# Education_highschool    0.0235540887
+# Education_postsecondary 0.0127986432
+# Ethnicity_white         0.0276070791
+# Ethnicity_indigenous    0.0174029846
+# Ethnicity_mixed         0.0105854710
+# Ethnicity_asian         0.0005503726
+# Ethnicity_other         0.0001756098
 ```
 
 **An example of a Causal Tree**
@@ -155,18 +155,20 @@ This code fits a generalized additive model with 2 spline terms and 9 linear ter
 
 
 ```r
-## run this code only with the imputed dataset    
-## for covariates that have missing observations
-## for CDI results, use CDI instead of CBCL
+# run this code only with the imputed dataset    
+# for covariates that have missing observations
+# for CDI results, use CDI instead of CBCL
 # install.packages("mgcv") ##install package if needed
 
 suppressMessages(suppressWarnings(library(mgcv))) ##load package for GAM fitting
 
 
 ## be sure to set the working directory first
-#CBCL_imputed=readRDS("~/BCHCP/Datasets/CBCL_data_imputed.RDS")
 CBCL_imputed=readRDS("~/BCHCP/Datasets/CBCL_imputed_synthetic_data.RDS")
 
+# ensuring that the CATE values from the causal forest are included in the
+# imputed dataset
+CBCL_imputed$tau_hat = CBCL_data$tau_hat
 
 ## Ensuring the categorical variables have correct baseline level for regression analysis
 CBCL_imputed$Education = as.factor(CBCL_imputed$Education)
@@ -174,8 +176,11 @@ CBCL_imputed$Education = factor(CBCL_imputed$Education,levels=c("Post-Secondary"
 CBCL_imputed$Ethnicity = as.factor(CBCL_imputed$Ethnicity)
 CBCL_imputed$Ethnicity = factor(CBCL_imputed$Ethnicity,levels=c("White","Indigenous",
                                                                 "Mixed", "Asian","Other"))
-##make sure the code for the causal forests has been executed before
-##running the code below
+## make sure the code for the causal forests has been executed before
+## running the code below
+
+
+
 CBCL_model = gam(tau_hat~s(Age)+SingleParent+s(Income)+EnglishFirst+
                    UnstableHousing+Distress+ChildMaltreatment+
                    IPV+Education+Ethnicity,data=CBCL_imputed)
@@ -183,7 +188,7 @@ CBCL_model = gam(tau_hat~s(Age)+SingleParent+s(Income)+EnglishFirst+
 summary(CBCL_model) ##see Table 6
 
 model_summary <- summary(CBCL_model) ##saving model summary to an object
-##saving the effective degrees of freedom from the splines to add to plot
+## saving the effective degrees of freedom from the splines to add to plot
 edf_values <- model_summary$s.table[, "edf"]
 par(mfrow=c(1,2),oma=c(1,1,2,1)) ##makes two plots appear side-by-side
 
@@ -202,7 +207,7 @@ plot(CBCL_model, select = 2,
 legend(x=25000,y=0.0,legend=c("Spline","Bounds"),lty=c(1,2),cex=0.75,
        bty="n")
 
-##optional, adds title to plot
+## optional, adds title to plot
 mtext(bquote(bold("Problem Behaviour: CBCL")),outer=T,cex=1.5,line=0.01) 
 ```
 
