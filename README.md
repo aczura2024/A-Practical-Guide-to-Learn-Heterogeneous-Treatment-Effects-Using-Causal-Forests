@@ -7,6 +7,8 @@ This project supplements the paper A Practical Guide to Learn Heterogeneous Trea
 
 The attached file "Causal Forest Workflow.html" illustrates the steps in a single document, readers may view this if they wish. Alternatively, the code workflow is displayed below. 
 
+# Causal Forest Code Part 1.R Begins Here
+
 ```{r}
 # be sure to set the working directory before importing data
 # CBCL_data=readRDS("~/BCHCP/Datasets/CBCL_data.RDS")
@@ -43,11 +45,13 @@ covariate_names=c("Age","Income","SingleParent","EnglishFirst","UnstableHousing"
               "Distress","ChildMaltreatment","IPV", "Education_elementary","Education_highschool",
               "Education_postsecondary","Ethnicity_white","Ethnicity_indigenous","Ethnicity_mixed",
               "Ethnicity_asian","Ethnicity_other")
+
 # X is the dataframe with covariates, Y is the vector of response values
 # W is the vector of binary (0/1) treatment indicators
 # W.hat is the propensity score of treatment received. 
 # To tune all hyperparameters via cross-validation, replace "none" with "all"
 # To see default h@yperparameter values, use the ?causal_forest command
+
 CBCL_crf = causal_forest(X=CBCL_data[,covariate_names],
             Y=CBCL_data$external_tscore, W=CBCL_data$TreatGroup,num.trees = 4000, W.hat = 0.5,
             tune.parameters="none")
@@ -89,7 +93,11 @@ plot(get_tree(CBCL_crf,3)) ## this reproduces Figure 2
 </picture>
 
 ```r
+# CATEs creates a data frame of several causal forest outputs
+# getting the CATE values, use estimate.variance=T to get associated variance
 CATEs=predict(CBCL_crf,estimate.variance = T)
+
+# attach the CATE estimates to the CBCL data set
 CBCL_data$tau_hat=CATEs$predictions
 head(round(CBCL_data$tau_hat,2))
 ```
@@ -99,6 +107,7 @@ head(round(CBCL_data$tau_hat,2))
 ```
 
 ```r
+# attach the CATE variance estimates to the CBCL data set
 CBCL_data$var_tau=CATEs$variance.estimates
 head(round(CBCL_data$var_tau,2))
 ```
@@ -108,6 +117,8 @@ head(round(CBCL_data$var_tau,2))
 ```
 
 ```r
+# printing the value of the average treatment effect and
+# its associated 95% confidence interval
 ATE=average_treatment_effect(CBCL_crf,target.sample = "all")
 print(round(ATE,2))
 ```
@@ -129,7 +140,8 @@ cat(round(ATE[1]-1.96*ATE[2],2),round(ATE[1]+1.96*ATE[2],2))
 ## use this library for plotting
 suppressMessages(suppressWarnings(library(ggplot2)))
 
-# generating the CATE histogram to show the distribution of CATEs
+# define the CATE histogram plot
+# please modify as necessary for your own data
 tau_plot = ggplot(data=CBCL_data,aes(x=tau_hat)) +
   geom_histogram(fill="cyan") +
   geom_vline(xintercept = ATE[1],color="red") +
@@ -142,6 +154,7 @@ tau_plot = ggplot(data=CBCL_data,aes(x=tau_hat)) +
                                            axis.text = element_text(size = 14,face="bold"),
                                            axis.title = element_text(size=16))
 
+# show the CATE histogram plot
 tau_plot
 ```
 
@@ -149,6 +162,8 @@ tau_plot
   <source media="(prefers-color-scheme: light)" srcset="CATE%20Histogram.png">
   <img src="CATE%20Histogram.png" alt="CATE Histogram">
 </picture>
+
+# Causal Forest Code Part 2.R Begins Here
 
 
 This code fits a generalized additive model with 2 spline terms and 9 linear terms. This allows us to gauge how the CATE values vary across different covariate values. The associated regression summary output and a plot of the spline terms are shown. Readers are encouraged to examine the visual relationship between the CATEs and numeric variables in their own data.
@@ -165,6 +180,10 @@ suppressMessages(suppressWarnings(library(mgcv))) ##load package for GAM fitting
 
 ## be sure to set the working directory first
 CBCL_imputed=readRDS("~/BCHCP/Datasets/CBCL_imputed_synthetic_data.RDS")
+
+# make sure CBCL_data is still loaded into your environment before
+# running the code below
+
 
 # ensuring that the CATE values from the causal forest are included in the
 # imputed dataset
@@ -185,7 +204,7 @@ CBCL_model = gam(tau_hat~s(Age)+SingleParent+s(Income)+EnglishFirst+
                    UnstableHousing+Distress+ChildMaltreatment+
                    IPV+Education+Ethnicity,data=CBCL_imputed)
 
-summary(CBCL_model) ##see Table 6
+summary(CBCL_model) ## see Table 6
 
 model_summary <- summary(CBCL_model) ##saving model summary to an object
 ## saving the effective degrees of freedom from the splines to add to plot
